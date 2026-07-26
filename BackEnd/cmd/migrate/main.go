@@ -1,26 +1,31 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
-	env "web_doscom/internal/config"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-	// load env
-	env.LoadEnv()
-
 	if len(os.Args) < 2 {
 		log.Fatal("Please provide a command: 'up' or 'down'")
 	}
 
 	dirrection := os.Args[1]
 
-	dbURL := os.Getenv("DBURL")
+	err := godotenv.Load()
+	if err != nil {
+		panic(err)
+	}
+	dbURL, exist := os.LookupEnv("DBURL")
+	if !exist {
+		panic(fmt.Sprintf("please you need to set the environment, %s is not set", "DBURL"))
+	}
 
 	m, err := migrate.New("file://./migrations", dbURL)
 

@@ -18,6 +18,7 @@ func RunAllSeeders(db *gorm.DB, minioClient *config.MinioClient) {
 	log.Println("Starting database seeding...")
 
 	seeders := []Seeder{
+		{"rbac", SeedRBAC},
 		{"users", SeedUsers},
 		{"pengurus", func(tx *gorm.DB) {
 			RunSeedPengurus(tx, minioClient)
